@@ -14,6 +14,7 @@ const root = path.resolve(import.meta.dirname, '..', '..')
 let electronApp: ElectronApplication
 let page: Page
 let xvfbProcess: ChildProcess | undefined
+let appClosed = false
 
 function startXvfbOnLinux(): Promise<void> {
   if (process.platform !== 'linux' || process.env.DISPLAY) {
@@ -53,12 +54,12 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
-  if (page) {
+  if (page && !page.isClosed()) {
     await page.screenshot({ path: 'test/screenshots/e2e.png' })
     await page.close()
   }
 
-  if (electronApp) {
+  if (electronApp && !appClosed) {
     await electronApp.close()
   }
 
@@ -98,5 +99,12 @@ test.describe('[electron-vite-react] e2e tests', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
     await expect(page.getByText('Counter demo')).toHaveCount(0)
+  })
+
+  test('quit button closes the app', async () => {
+    const closed = electronApp.waitForEvent('close')
+    await page.getByRole('button', { name: 'Quit app' }).click()
+    await closed
+    appClosed = true
   })
 })

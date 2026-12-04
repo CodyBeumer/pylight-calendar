@@ -28,6 +28,13 @@ function App() {
                 Settings
               </h1>
               <UpdateElectron />
+              <button
+                type="button"
+                onClick={() => window.ipcRenderer.send("quit-app")}
+                className="inline-flex items-center justify-center rounded-lg bg-rose-700 px-5 py-3 font-semibold text-white transition hover:bg-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-700 focus:ring-offset-2"
+              >
+                Quit app
+              </button>
             </main>
           ) : (
             <>

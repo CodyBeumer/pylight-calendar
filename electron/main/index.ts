@@ -108,6 +108,8 @@ app.on('activate', () => {
   }
 })
 
+ipcMain.on('quit-app', () => app.quit())
+
 // New window example arg: new windows url
 ipcMain.handle('open-win', (_, arg) => {
   const childWindow = new BrowserWindow({

@@ -22,6 +22,8 @@ describe('main window', () => {
   ])('configures the window on $platform', async ({ platform, fullscreen, removeMenu }) => {
     Object.defineProperty(process, 'platform', { value: platform, configurable: true })
     const removeMenuMock = vi.fn()
+    const quitMock = vi.fn()
+    const ipcOnMock = vi.fn()
     const browserWindowMock = vi.fn(function () {
       return {
         removeMenu: removeMenuMock,
@@ -40,10 +42,11 @@ describe('main window', () => {
         requestSingleInstanceLock: () => true,
         whenReady: () => Promise.resolve(),
         on: vi.fn(),
+        quit: quitMock,
       },
       BrowserWindow: browserWindowMock,
       shell: { openExternal: vi.fn() },
-      ipcMain: { handle: vi.fn() },
+      ipcMain: { handle: vi.fn(), on: ipcOnMock },
     }))
     vi.doMock('../electron/main/update', () => ({ update: vi.fn() }))
 
@@ -51,5 +54,9 @@ describe('main window', () => {
 
     expect(browserWindowMock).toHaveBeenCalledWith(expect.objectContaining({ fullscreen }))
     expect(removeMenuMock).toHaveBeenCalledTimes(removeMenu ? 1 : 0)
+    const quitHandler = ipcOnMock.mock.calls.find(([channel]) => channel === 'quit-app')?.[1]
+    expect(quitHandler).toBeTypeOf('function')
+    quitHandler()
+    expect(quitMock).toHaveBeenCalledOnce()
   })
 })
